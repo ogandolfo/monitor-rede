@@ -171,11 +171,18 @@ def legend_html(names, colors):
     return f'<div class="chart-legend">{items}</div>'
 
 
-def lines_chart(df, names, y_title, y_max=None, time_fmt="%H:%M:%S", height=280):
+def lines_chart(df, names, y_title, y_max=None, time_fmt="%H:%M:%S", height=280,
+                y_floor=None):
     """Linhas com eixo Y travado em 0 e zoom só no eixo do tempo.
 
     df em formato longo: colunas Horário (datetime), Alvo, Valor.
+    y_floor: teto mínimo do eixo Y; ele só cresce se os dados passarem disso
+    (limitado a y_max, se houver).
     """
+    if y_floor is not None:
+        peak = pd.to_numeric(df["Valor"], errors="coerce").max() if not df.empty else 0
+        top = max(y_floor, float(peak) * 1.1 if pd.notna(peak) else 0)
+        y_max = min(top, y_max) if y_max is not None else top
     colors = color_map(names)
     # Zoom (roda do mouse) e arraste só no eixo X; duplo clique volta ao normal.
     # O arraste usa eventos de mouse para não "prender" a rolagem da página no celular.
@@ -206,13 +213,14 @@ def lines_chart(df, names, y_title, y_max=None, time_fmt="%H:%M:%S", height=280)
     st.markdown(legend_html(names, colors), unsafe_allow_html=True)
 
 
-def history_chart(history, names, pick, y_title, y_max=None):
+def history_chart(history, names, pick, y_title, y_max=None, y_floor=None):
     """history: [(datetime, {nome: valores})]; pick extrai o número de `valores`."""
     rows = [
         {"Horário": ts, "Alvo": n, "Valor": pick(vals[n])}
         for ts, vals in history for n in names if n in vals
     ]
-    lines_chart(pd.DataFrame(rows, columns=["Horário", "Alvo", "Valor"]), names, y_title, y_max)
+    lines_chart(pd.DataFrame(rows, columns=["Horário", "Alvo", "Valor"]), names, y_title, y_max,
+                y_floor=y_floor)
 
 
 def fmt_duration(seconds):
@@ -299,7 +307,7 @@ def render_ping_tab():
         history_chart(snap["ping_history"], names, lambda v: v[0], "Latência (ms)")
     with g2:
         st.subheader("📉 Perda de Pacotes (%) · 30 min")
-        history_chart(snap["ping_history"], names, lambda v: v[1], "Perda (%)", y_max=100)
+        history_chart(snap["ping_history"], names, lambda v: v[1], "Perda (%)", y_max=100, y_floor=5)
 
 
 # ----------------------------------------------------
@@ -435,7 +443,7 @@ def render_history_tab():
         with g2:
             st.subheader("📉 Perda de Pacotes (%)")
             lines_chart(agg.rename(columns={"loss": "Valor"})[["Horário", "Alvo", "Valor"]],
-                        names, "Perda (%)", y_max=100, time_fmt=time_fmt)
+                        names, "Perda (%)", y_max=100, y_floor=5, time_fmt=time_fmt)
 
         # --- Mapa de calor: dia da semana x hora ------------------------
         st.subheader("🗓️ Em que horário a internet piora?")
