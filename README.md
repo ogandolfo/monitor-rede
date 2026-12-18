@@ -75,10 +75,12 @@ Você vai precisar de:
 <summary>Sabe usar Git? Clique aqui.</summary>
 
 ```bash
-git clone --branch v1.0 https://github.com/ogandolfo/monitor-rede.git
+git clone https://github.com/ogandolfo/monitor-rede.git
+cd monitor-rede
+git checkout $(git describe --tags --abbrev=0)
 ```
 
-Troque `v1.0` pela versão mais recente listada em Releases.
+A última linha troca para a versão mais recente publicada em Releases. Funciona no Git Bash e no PowerShell.
 </details>
 
 ### 🔄 Atualizar para uma versão nova
