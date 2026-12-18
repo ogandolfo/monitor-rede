@@ -96,7 +96,7 @@ def pedir_senha(rotulo):
 
 
 def configurar_roteador(env):
-    linha("PASSO 1 de 2 - Seu roteador")
+    linha("PASSO 1 de 3 - Seu roteador")
     print("O monitor faz ping no seu roteador para saber se o problema é na sua")
     print("casa (Wi-Fi/cabo) ou na operadora. Para isso ele precisa do IP dele.")
     print("Se você não sabe, apenas aperte ENTER para usar o que foi detectado.")
@@ -124,8 +124,28 @@ def configurar_roteador(env):
     print("  Senha guardada no Gerenciador de Credenciais do Windows (não fica em arquivo).")
 
 
+def configurar_firewall():
+    linha("PASSO 2 de 3 - Abrir no celular")
+    print("Para ver o painel no celular, o Firewall do Windows precisa deixar")
+    print("o monitor receber conexões. Vou liberar SOMENTE para aparelhos da sua")
+    print("rede local (o mesmo Wi-Fi/cabo): ninguém de fora consegue acessar.")
+    print("Se o Python já tiver alguma liberação no Firewall, ela também passa a")
+    print("valer só para a rede local. O Windows vai pedir permissão (tela do UAC).")
+    if not perguntar_sim_nao("Liberar o painel para a sua rede local?", padrao=True):
+        print("  Ok. Se o Windows perguntar sobre o Firewall depois, você pode recusar:")
+        print("  o painel continua abrindo neste computador.")
+        return
+    script = ROOT / "scripts" / "firewall.ps1"
+    ok = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script),
+         "-Acao", "instalar", "-Python", sys.executable],
+    ).returncode == 0
+    if not ok:
+        print("  Dá para tentar depois com Configurar_Firewall.bat.")
+
+
 def configurar_inicializacao():
-    linha("PASSO 2 de 2 - Iniciar junto com o Windows")
+    linha("PASSO 3 de 3 - Iniciar junto com o Windows")
     print("Recomendado: assim o monitor grava o histórico o tempo todo, em segundo")
     print("plano e sem janela, mesmo que você não abra o painel.")
     if not perguntar_sim_nao("Iniciar o monitor sozinho quando o Windows ligar?", padrao=True):
@@ -147,13 +167,14 @@ def configurar_inicializacao():
 
 def main():
     linha("Monitor de Rede - Configuração")
-    print("Vou fazer 2 perguntas rápidas. Em cada uma, o valor entre [colchetes]")
+    print("Vou fazer 3 perguntas rápidas. Em cada uma, o valor entre [colchetes]")
     print("é usado se você só apertar ENTER.")
 
     env = ler_env()
     configurar_roteador(env)
     gravar_env(env)
 
+    configurar_firewall()
     iniciou = configurar_inicializacao()
 
     linha("PRONTO!")
@@ -162,8 +183,6 @@ def main():
         print("(aguarde uns 10 segundos na primeira vez)")
     else:
         print("Para abrir o monitor, dê dois cliques em  Executar_Monitor.bat")
-    print()
-    print("Se o Windows perguntar sobre o Firewall, permita 'Redes privadas'.")
     return 0
 
 

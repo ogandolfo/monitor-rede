@@ -94,12 +94,13 @@ Troque `v1.0` pela versão mais recente listada em Releases.
 1. Abra a pasta do monitor e dê **dois cliques em `Instalar.bat`**.
    > 🛡️ Se aparecer uma tela azul **"O Windows protegeu o computador"**, clique em **Mais informações** → **Executar assim mesmo**. Isso acontece com qualquer arquivo baixado da internet. Dá para abrir o `.bat` no Bloco de Notas e ver exatamente o que ele faz.
 2. Uma janela preta vai abrir e instalar as bibliotecas sozinha (pode levar alguns minutos).
-3. Depois ela faz **2 perguntas**. Em todas, o valor entre `[colchetes]` é usado se você só apertar **ENTER**:
+3. Depois ela faz **3 perguntas**. Em todas, o valor entre `[colchetes]` é usado se você só apertar **ENTER**:
 
    | Pergunta | O que responder |
    | --- | --- |
    | **IP do roteador** | Aperte **ENTER**: o instalador já detecta sozinho. |
    | **Configurar o acesso SSH ao roteador?** | Se tem o modem Vivo e sabe o usuário/senha, responda **s** e digite-os (a senha não aparece enquanto você digita, é normal). Se não, responda **n**. |
+   | **Liberar o painel para a sua rede local?** | Responda **s** para poder abrir no celular. O Windows vai pedir permissão de administrador (clique em **Sim**). A liberação vale **só para aparelhos da sua casa**: ninguém de fora acessa. |
    | **Iniciar o monitor sozinho quando o Windows ligar?** | Recomendo **s**: assim ele grava o histórico o tempo todo. |
 
 4. Quando aparecer **PRONTO!**, pode fechar a janela.
@@ -111,7 +112,6 @@ Troque `v1.0` pela versão mais recente listada em Releases.
 * Abra o navegador e acesse **<http://localhost:8501>**
   *(ou dê dois cliques em `Executar_Monitor.bat`, que abre sozinho).*
 * Na primeira vez, aguarde uns 10 segundos para chegarem as primeiras medições.
-* Se o Windows perguntar sobre o **Firewall**, marque **Redes privadas** e clique em **Permitir**. Isso é necessário para abrir no celular.
 
 🎉 **Pronto!** O monitor está funcionando.
 
@@ -130,6 +130,7 @@ Troque `v1.0` pela versão mais recente listada em Releases.
 | Reiniciar o monitor (ex.: depois de mudar uma configuração) | Dois cliques em `Iniciar_com_Windows.bat`. |
 | Trocar a senha do roteador | No painel: aba **ONT (SSH)** → **Credenciais SSH**. |
 | Mudar o IP do roteador ou refazer a configuração | Rode o `Instalar.bat` de novo. |
+| Liberar o acesso pelo celular (só rede local) | Dois cliques em `Configurar_Firewall.bat`. |
 
 > 💡 O monitor só mede enquanto o computador está ligado. Os períodos com o PC desligado aparecem no histórico como **💤 Monitor desligado**, para você não confundir com queda de internet.
 
@@ -232,7 +233,7 @@ O monitor não está rodando. Dê dois cliques em `Executar_Monitor.bat` e aguar
 
 * Confira se o celular está no mesmo Wi-Fi (e não no 4G/5G).
 * Confira o IP do computador com `ipconfig` (ele pode mudar quando o roteador reinicia).
-* Libere o Python no Firewall: menu Iniciar → **Firewall do Windows Defender** → **Permitir um aplicativo** → marque **Python** em **Privada**.
+* Dê dois cliques em `Configurar_Firewall.bat` e clique em **Sim** quando o Windows pedir permissão. Ele libera o painel só para a sua rede local.
 </details>
 
 <details>
@@ -262,7 +263,7 @@ Só pode rodar uma cópia por vez. Ele provavelmente já está rodando em segund
 
 ## 🗑️ Como desinstalar
 
-1. Dê dois cliques em `Remover_Inicializacao.bat`.
+1. Dê dois cliques em `Desinstalar.bat`. Ele para o monitor, tira ele da inicialização do Windows e apaga as regras de Firewall que ele criou (o Windows vai pedir permissão).
 2. Apague a pasta do monitor. **Atenção:** isso apaga também o histórico.
 3. *(Opcional)* Apague as senhas guardadas: menu Iniciar → **Gerenciador de Credenciais** → **Credenciais do Windows** → remova os itens **NetMon-ONT** e **NetMon-Painel**.
 
@@ -333,6 +334,7 @@ Intervalos, limites do diagnóstico, régua de cores (`HEAT_LATENCY_STOPS_MS`, `
 | `netmon/storage.py` | Histórico em SQLite. |
 | `netmon/credentials.py` | Senhas no Gerenciador de Credenciais do Windows. |
 | `scripts/autostart.ps1` | Registra/remove a tarefa de inicialização. |
+| `scripts/firewall.ps1` | Libera a porta do painel no Firewall só para a sub-rede local (`LocalSubnet`) e restringe as regras "Permitir" já existentes do mesmo Python. |
 | `.streamlit/config.toml` | Endereço de rede, porta e tema do painel. |
 | `data/` *(fora do Git)* | `netmon.db` (histórico), `ont_known_hosts` (chave SSH fixada), `netmon.log` (log em segundo plano). |
 
